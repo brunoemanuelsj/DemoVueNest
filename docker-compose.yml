@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo123
+      POSTGRES_DB: demovuenest
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d demovuenest"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      JWT_ACCESS_SECRET: z+sne4DxVwV7phAh5uYaEEp7STNYzdLaWGkS7w/hp2Q6T4vOhUp9S/01+qLCOEsu
+      JWT_REFRESH_SECRET: i22IueUXxua2W5IQotfG5yauu+mTCReLYRt0443UT4VWdgtyZclW+vAH7z6pI2nI
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: demo
+      DB_PASSWORD: demo123
+      DB_NAME: demovuenest
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
